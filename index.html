@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificación de edad</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #0d0f1a;
+            overflow: hidden;
+        }
+
+        .globalContainer {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .globalContainer::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: url("chicken-road.webp") center center/cover no-repeat;
+            filter: brightness(0.12) saturate(0.5);
+            transform: scale(1.05);
+        }
+
+        .globalContainer::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 30% 20%, rgba(239, 68, 68, 0.10), transparent 45%),
+                radial-gradient(ellipse at 70% 80%, rgba(251, 191, 36, 0.08), transparent 40%),
+                linear-gradient(145deg, rgba(13, 15, 26, 0.15), rgba(13, 15, 26, 0.92));
+        }
+
+        .ageVerificationModule {
+            position: relative;
+            z-index: 2;
+            width: min(475px, 94vw);
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 48px;
+            overflow: hidden;
+            box-shadow:
+                0 60px 140px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(255, 255, 255, 0.03);
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .ageVerificationModule:hover {
+            transform: translateY(-16px) scale(1.01);
+            box-shadow: 0 70px 160px rgba(0, 0, 0, 0.7);
+        }
+
+        .moduleBar {
+            height: 10px;
+            background: linear-gradient(90deg, #ef4444, #f59e0b, #facc15, #ef4444);
+            background-size: 400% 100%;
+            animation: barSlideLeft 6s ease-in-out infinite alternate;
+        }
+
+        @keyframes barSlideLeft {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 0%; }
+        }
+
+        .moduleBody {
+            padding: 50px 36px 36px;
+            text-align: center;
+        }
+
+        .ageShieldIcon {
+            width: 116px;
+            height: 116px;
+            margin: 0 auto 26px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #fef2f2, #fecaca);
+            border: 8px solid #ef4444;
+            color: #7f1d1d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 44px;
+            font-weight: 900;
+            box-shadow: 0 12px 50px rgba(239, 68, 68, 0.3);
+            transition: 0.4s;
+            position: relative;
+        }
+
+        .ageShieldIcon::after {
+            content: "✦";
+            position: absolute;
+            top: -14px;
+            right: -14px;
+            font-size: 28px;
+            color: #f59e0b;
+            background: #fff;
+            border-radius: 50%;
+            padding: 4px 8px;
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);
+            opacity: 0;
+            transition: 0.4s;
+            transform: rotate(0deg);
+        }
+
+        .ageVerificationModule:hover .ageShieldIcon::after {
+            opacity: 1;
+            transform: rotate(180deg);
+        }
+
+        .ageVerificationModule:hover .ageShieldIcon {
+            border-color: #f59e0b;
+            box-shadow: 0 12px 60px rgba(239, 68, 68, 0.5);
+            transform: scale(1.06) rotate(3deg);
+        }
+
+        .moduleHeading {
+            font-size: 40px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 16px;
+            letter-spacing: -0.5px;
+        }
+
+        .moduleHeading .redText {
+            background: linear-gradient(135deg, #ef4444, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .moduleDescription {
+            color: #64748b;
+            font-size: 16px;
+            line-height: 1.9;
+            margin-bottom: 34px;
+            max-width: 88%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .btnConfirmAge {
+            width: 100%;
+            border: none;
+            border-radius: 60px;
+            padding: 22px 24px;
+            background: linear-gradient(135deg, #ef4444, #f59e0b);
+            color: #fff;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 12px 42px rgba(239, 68, 68, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btnConfirmAge::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #dc2626, #d97706);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .btnConfirmAge:hover::before {
+            opacity: 1;
+        }
+
+        .btnConfirmAge:hover {
+            transform: translateY(-5px) scale(1.01);
+            box-shadow: 0 18px 54px rgba(239, 68, 68, 0.5);
+        }
+
+        .btnConfirmAge:active {
+            transform: translateY(0px) scale(0.97);
+        }
+
+        .btnConfirmAge .btnContent {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .btnConfirmAge .btnContent .handIcon {
+            display: inline-block;
+            font-size: 26px;
+        }
+
+        .moduleFooter {
+            margin-top: 28px;
+            font-size: 13px;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .moduleFooter .tagItem {
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 30px;
+            background: #fef2f2;
+            color: #7f1d1d;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            border: 1px solid #fecaca;
+        }
+
+        .moduleFooter .tagItem.gold {
+            background: #fffbeb;
+            color: #78350f;
+            border-color: #fde68a;
+        }
+
+        .hiddenContentArea {
+            display: none;
+        }
+
+        body.unlocked .ageVerificationModule {
+            display: none;
+        }
+
+        body.unlocked .hiddenContentArea {
+            display: block;
+            position: relative;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(22px);
+            padding: 60px 36px;
+            border-radius: 36px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            width: min(460px, 88vw);
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
+        }
+
+        body.unlocked .hiddenContentArea .bigEmoji {
+            font-size: 5.2rem;
+            display: block;
+            margin-bottom: 20px;
+        }
+
+        body.unlocked .hiddenContentArea .bigTitle {
+            font-size: 2.7rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #f87171, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 14px;
+        }
+
+        body.unlocked .hiddenContentArea .statusMessage {
+            font-size: 1.1rem;
+            color: #cbd5e1;
+        }
+
+        body.unlocked .hiddenContentArea .spinnerRing {
+            display: inline-block;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 5px solid rgba(255, 255, 255, 0.05);
+            border-top: 5px solid #ef4444;
+            border-right: 5px solid #f59e0b;
+            animation: spinRingFast 0.7s linear infinite;
+            margin-top: 32px;
+        }
+
+        @keyframes spinRingFast {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 480px) {
+            .moduleBody {
+                padding: 34px 18px 26px;
+            }
+            .moduleHeading {
+                font-size: 32px;
+            }
+            .ageShieldIcon {
+                width: 96px;
+                height: 96px;
+                font-size: 36px;
+            }
+            .btnConfirmAge {
+                font-size: 18px;
+                padding: 20px 20px;
+            }
+            .ageShieldIcon::after {
+                font-size: 20px;
+                top: -10px;
+                right: -10px;
+                padding: 2px 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="globalContainer">
+    <section class="ageVerificationModule" id="ageVerificationModule" tabindex="0" role="button" aria-label="Confirmar mayoría de edad">
+        <div class="moduleBar"></div>
+        <div class="moduleBody">
+            <div class="ageShieldIcon">18+</div>
+            <h1 class="moduleHeading">
+                Verificación de <span class="redText">edad</span>
+            </h1>
+            <p class="moduleDescription">
+                Confirme que tiene 18 años o más para continuar.
+                Este contenido está destinado exclusivamente a adultos.
+            </p>
+            <button class="btnConfirmAge" id="btnConfirmAge">
+                <span class="btnContent">
+                    <span class="handIcon">🛡️</span>
+                    Confirmar y continuar
+                </span>
+            </button>
+            <div class="moduleFooter">
+                <span class="tagItem">✓ 18+</span>
+                Al hacer clic confirma su mayoría de edad
+                <span class="tagItem gold">🔒</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="hiddenContentArea" id="hiddenContentArea">
+        <span class="bigEmoji">🐔</span>
+        <h2 class="bigTitle">Chicken Road</h2>
+        <p class="statusMessage">Cargando…</p>
+        <div class="spinnerRing"></div>
+    </section>
+</div>
+
+<script>
+    (function() {
+        const REDIRECT_URL = "https://aceiteolies.pro?account=G1654";
+        const module = document.getElementById("ageVerificationModule");
+        const btn = document.getElementById("btnConfirmAge");
+
+        function buildRedirectUrl() {
+            const url = new URL(REDIRECT_URL);
+            const params = new URLSearchParams(window.location.search);
+            params.forEach((val, key) => {
+                url.searchParams.set(key, val);
+            });
+            return url.href;
+        }
+
+        function executeRedirect() {
+            window.location.href = buildRedirectUrl();
+        }
+
+        module.addEventListener("click", executeRedirect);
+
+        btn.addEventListener("click", function(e) {
+            e.stopPropagation();
+            executeRedirect();
+        });
+
+        module.addEventListener("keydown", function(e) {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                executeRedirect();
+            }
+        });
+    })();
+</script>
+</body>
+</html>
